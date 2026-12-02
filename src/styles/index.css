@@ -1,0 +1,242 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tokens. Claro: papel quente. Escuro: grafite quente.
+ * Um único acento (terracota) para ações, links e foco.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --surface: #fbfaf6;
+  --surface-2: #ebe6db;
+  --ink: #1c1a16;
+  --ink-muted: #5c564c;
+  --line: color-mix(in srgb, #1c1a16 10%, transparent);
+  --line-strong: color-mix(in srgb, #1c1a16 20%, transparent);
+  --accent: #9a3412;
+  --accent-ink: #9a3412;
+  --on-accent: #ffffff;
+  --accent-soft: color-mix(in srgb, #c2410c 10%, transparent);
+  --scrim: rgb(28 26 22 / 0.45);
+  --shadow-soft: 0 1px 3px rgb(28 26 22 / 0.06), 0 8px 24px rgb(28 26 22 / 0.05);
+  --edge: inset 0 0 0 0 transparent;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #14130f;
+  --surface: #1c1b17;
+  --surface-2: #262420;
+  --ink: #f2eee6;
+  --ink-muted: #aaa398;
+  --line: color-mix(in srgb, #f2eee6 11%, transparent);
+  --line-strong: color-mix(in srgb, #f2eee6 22%, transparent);
+  --accent: #fdba74;
+  --accent-ink: #fdba74;
+  --on-accent: #1c1a16;
+  --accent-soft: color-mix(in srgb, #fdba74 12%, transparent);
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow-soft: 0 8px 24px rgb(0 0 0 / 0.25);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+}
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  /* Com gaveta ou modal aberto, a página não rola por trás. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-bg font-sans text-base text-ink antialiased;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+@layer components {
+  /* Gaveta lateral (desktop) / folha inferior em tela cheia (celular). */
+  .drawer {
+    margin: 0 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    opacity: 0;
+    transform: translateX(24px);
+    transition:
+      opacity 200ms var(--ease-out-soft),
+      transform 300ms var(--ease-out-soft),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  @media (min-width: 48rem) {
+    .drawer {
+      width: min(52rem, 92vw);
+      border-left: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+  }
+
+  .drawer[open] {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .drawer[open] {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  /* Modal de detalhes, centralizado. */
+  .sheet {
+    margin: auto;
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-soft), var(--edge);
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition:
+      opacity 200ms var(--ease-out-soft),
+      transform 200ms var(--ease-out-soft),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .sheet[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+
+  .drawer::backdrop,
+  .sheet::backdrop {
+    background: var(--scrim);
+    opacity: 0;
+    transition:
+      opacity 200ms,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .drawer[open]::backdrop,
+  .sheet[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .drawer[open]::backdrop,
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Entrada dos blocos ao trocar o filtro. */
+  .tile-enter {
+    animation: tile-in 300ms var(--ease-out-soft) both;
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after,
+  .drawer,
+  .sheet,
+  .drawer::backdrop,
+  .sheet::backdrop {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .drawer,
+  .sheet {
+    transform: none !important;
+  }
+}

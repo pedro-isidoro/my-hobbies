@@ -1,88 +1,120 @@
-# Projeto Detalhando meus Hobbies
+# My Hobbies
 
-## Seções
-<ul>
-    <li>
-        <a href="#desafios">Desafios </a><br/>
-    </li>
-    <li>
-        <a href="#solucoes">Soluções</a>
-    </li>
-    <li>
-        Documentação<br/>
-    - <a href="#sinopse">Sinopse</a><br/>
-    - <a href="#execution">Execução</a><br/>
-    - <a href="#documentacao">Documentação</a><br/>
-    - <a href="#fetch-api">Chamada de API</a>
-    </li>
-    <li>
-        <a href="#visual">Visual do Projeto</a>
-    </li>
-</ul>
+Página pessoal com os meus hobbies: academia, filmes e séries, leitura, música e moda, mais um caderno de receitas como área extra.
 
-## Tecnologias Utilizadas
-- HTML
-- JS
+> O visual anterior (styled-components, sliders e páginas separadas) está preservado na branch `old-version`.
 
-## Bibliotecas Utilizadas
-- React
-- Vite
-- Font Awesome
-- Styled Components
-- React Router Dom
-- TMDB - Filmes e Séries
+## Como funciona
 
-## Desafios
-<ol id="desafios">
-    <li>
-        Integrar o Styled Components e useContext
-    </li>
-    <br/>
-    <li>
-        Importar images por url comapcta
-    </li>
-    <br/>
-    <li>
-        Sobreposição indevida do Modal sobre livros
-    </li>
-</ol>
+- **Grid Bento assimétrico** com filtro rápido por hobby. Cada bloco abre uma gaveta de detalhes.
+- **Gavetas e modais** usam o `<dialog>` nativo:
+  - o foco fica preso dentro e volta para quem abriu;
+  - Esc fecha só a camada de cima;
+  - o fundo fica inerte.
+- **Link direto:** a gaveta aberta fica no endereço (`#academia`, `#cinema`, `#leitura`, `#musica`, `#moda`, `#receitas`), então dá para compartilhar o link, e o botão "voltar" fecha a gaveta.
+- **Temas:** claro e escuro, com a escolha salva no navegador.
+- **Movimento reduzido:** respeita `prefers-reduced-motion`.
 
-## Soluções
-<ol id="solucoes">
-    <li>
-        Criando um arquivo jsx e nele se utilizando do hook createContexte, e passando como objects os themas que o sistema poderá receber.<br/> E nos arquivos de código restante puxando seus estilos com useContext.
-    </li>
-    <br/>
-    <li>
-        Se utilizando da linha de código colocada no package.json = "vite-jsconfig-paths": "^2.0.1"". E dentro dos códicos se usa o "/path".
-    </li>
-    <br/>
-    <li>
-        Ao pensar que o erro estava na estilização, criei um arquivo novo para isso, porém o erro ainda persistia. Então joguei o Modal para fora do loop Map, que estava chamando um array de informações trazidas de um arquivo JSON, e ao ser clicado o button para o abrir, fazia a chamada de uma função a qual enviava os dados do livro proprietário deste botão e refiz o caminho de estilização. Assim, por fim, resolvi o erro de sobreposição. 
-    </li>
-</ol>    
+## Stack
 
-## Documentação
-<h3 id="documentacao">Minha documentação</h3>
+React 19, TypeScript, Vite, Tailwind CSS 4, lucide-react, Bricolage Grotesque e Inter (via Fontsource). Lint com oxlint.
 
+## Comandos
 
-<h4 id="sinopse">Sobre</h4>
-<p>Para este projeto pensei a princípio em fazer uma landing page, com design feito no Figma, apresentando com react-router-dom, para uma simples apresentação.</p>
-<p>Para sua estilização decidi fazer ele todo com styled-components, o qual me deu uma grande dor de cabeça, por ser meu primeiro projeto o usando tanto e tão detalhadamente. Juntamente dele com estudos trazidos do meu curso proficionalizante, DevQuest, usei o useContext para partilhar as configurações padrão de palheta de cor para todo o projeto por meio de props, assim conseguindo desenvolver també um projeto com tema light e dark.</p>
+O projeto usa **só Yarn 4**, como os projetos novos (`packageManager: yarn@4.18.1` no `package.json`, `nodeLinker: node-modules` no `.yarnrc.yml`, lockfile `yarn.lock`). O npm não é usado: `npm install` é recusado pelo `preinstall` (`scripts/use-yarn.cjs`) e não existe `package-lock.json`. Se o Yarn não estiver ativo na máquina, rode `corepack enable` uma vez.
 
-<h4 id="execution">Execução</h4>
-<p>Para este projeto acabei assistindo alguns vídeos de sliders feitos com vanilla js e curti, implementei no projeto, ajustei para ser como se fosse um baralho de cards apresentando um e o escondendo atrás dos outros após ser selecionado o próximo card.<p/>
-<p>Nos cards de Filmes, Livros, Música e Cozinha eu inseri um Button, e se ultilizando do react-router-dom, ao ser clicado levará para uma página com mais informações sobre este determinado hobbie</p>
-<p>A página sobre os filmes, pensei em usar uma API, escolhi a do TMDB, criei minha conta e listas com meus filmes e séries assistidos e favoritos. Usando-se do Axios e de hook personalizada, fiz a chamada de API, introduzinho nela as informações para puxar as listas com as informações que queria. Para não ficar tão simples, criel um arquivo com a estrutura genérica para um Modal, e se ultilizando das informações vindas da API, apresento elas no Modal</p>
-<p>E para a página de séries, a príncipio queria fazer a mesma coisa, porém a API que iria usar (Não vou falar para não levar processo) era realmente muito mal desenvolvida. Então Fiz um arquivo JSON inseria as informações que precisava, coloquei as imagens dos livros no public, e se utilizando do "vite-jsconfig-paths" mostro elas com as informações em um modal também.</p>
-<p>Por fim, para o responsivo, se utilizando do Styled-components, usei suas configurações e as coloquei tanto nos próprios arquivos dos components, quanto no global-style, para aqueles mais gerais.</p>
+```bash
+yarn            # instala as dependências
+yarn dev        # servidor local em http://localhost:3000
+yarn typecheck  # checagem de tipos
+yarn lint       # oxlint
+yarn build      # typecheck + build de produção em dist/
+yarn preview    # serve o build em http://localhost:3000
+```
 
-<h4 id="fetch-api">Execução</h4>
-<p>Para a chamada da API TMDB, após assistir e ler sobre requisições, optei por usar o axios. E criando um arquivo e assim criar um Hook personalizado, passando como parâmetro o método, o ID da lista de filmes e o número da página.</p>
-<p>E por fim, dentro do arquivo usando try/catch para tratamento da chamada e por fim retornando os valores desejados de dados, possíveis erros e carregamento dos dados.</p>
+## Onde editar o conteúdo
 
-## Visual do Projeto
-<h4 id="visual">Projeto Final</h4>
-<img src="./src/images/project/hobbie-homePage.gif" alt="Project Responsive Image"/>
-<h4 id="visual">Post do Projeto"</h4>
-<a href="https://www.linkedin.com/feed/update/urn:li:activity:7208826920656871424/" target="_blank">LinkedIn</a>
+Todo o conteúdo fica em `src/data`. Os componentes só leem esses arquivos.
+
+| Arquivo | O que tem |
+|---|---|
+| `hobbies.ts` | Os 5 hobbies: número, título, frase do bloco, texto da gaveta e imagem |
+| `movies.json` | Filmes, animações e séries: título, ano, tipo e ID no TMDB. Campos opcionais: `director`, `genres` e `note` (impressão pessoal) |
+| `books.json` | Livros exportados do BYOL: autor, série, editora, páginas, gêneros, nota, formatos e status |
+| `letterboxd.ts` | Perfil no Letterboxd: números, bio, favoritos e listas |
+| `letterboxd-diary.json` | Diário recente (RSS público): nota, revisto, curtido, resenha e pôster |
+| `wardrobe.json` | Exportado do BYOS: looks, peças com foto e enquadramento, acessórios e perfumes |
+| `music.ts` | O que pratico e a lista de faixas do player (`tracks`) |
+| `fashion.ts` | Textos da seção de moda (frentes de estudo e recursos do BYOS) |
+| `site.ts` | Nome, texto de abertura, links e o caderno de receitas |
+| `types.ts` | Os tipos de todos os dados acima |
+
+### Letterboxd
+
+A seção de cinema não faz chamada de API em tempo de execução: tudo é arquivo local.
+
+- **Números do perfil, bio e listas** ficam em `letterboxd.ts`. São os do perfil em 02/12/2026; atualize à mão.
+- **Favoritos:** os pôsteres foram recortados de uma captura do próprio perfil e estão em `public/images/films/fav-*.webp`.
+- **Diário:** vem do RSS público (`https://letterboxd.com/pedro_isidoro/rss/`), com as últimas 50 entradas, nota, revisto, curtido e a resenha como foi escrita. Os pôsteres ficam em `public/images/films/<slug>.webp` (300×450). Resenhas marcadas com spoiler ficam atrás de "Mostrar resenha".
+
+Para atualizar o diário, baixe o RSS de novo, gere `letterboxd-diary.json` no formato de `DiaryEntry` (`src/data/types.ts`) e salve os pôsteres novos.
+
+### Arquivo do TMDB
+
+A lista antiga (filmes, animações e séries) continua no fim da gaveta de cinema. Ela foi montada a partir das minhas três listas públicas no TMDB ("Top Filmes", "Top Animações" e "Top Séries"), com título, ano e ID.
+
+Para registrar uma impressão, adicione `note` ao item:
+
+```json
+{ "id": "movie-603", "kind": "filme", "title": "Matrix", "year": 1999, "tmdbId": 603, "listOrder": 54,
+  "director": "Lana e Lilly Wachowski", "note": "Minha impressão aqui." }
+```
+
+### Livros (BYOL)
+
+`books.json` e as capas em `public/images/books/` foram exportados do banco do BYOL em 02/12/2026, só com os itens do tipo **Livro**; mangás e webtoons ficam de fora.
+
+As capas foram redimensionadas para 360×540 em WebP. Para atualizar:
+
+1. Leia `LibraryItems` e `LibraryItemFormats` do banco do BYOL (`data/jarvislibrary.db`), filtrando `Kind = 'Book'`.
+2. Gere os objetos no formato de `Book` em `src/data/types.ts`.
+3. Converta as capas de `data/uploads/` para `public/images/books/<id>.webp`.
+
+Os rótulos em português (status, formatos e gêneros) estão em `src/lib/books.ts`, iguais aos do BYOL.
+
+### Música
+
+Ainda não há faixas. Para publicar uma, coloque o arquivo em `public/audio/` e adicione um item em `tracks`:
+
+```ts
+{ title: 'Nome da faixa', src: '/audio/nome-da-faixa.mp3', role: 'Baixo e mixagem' }
+```
+
+O player aparece sozinho quando a lista não está vazia.
+
+### Moda (BYOS)
+
+`wardrobe.json` e as fotos em `public/images/wardrobe/` foram exportados do banco do BYOS (`data/jarvisstyle.db`) em 02/12/2026:
+
+- **Looks:** só os não excluídos, com nome, estilo, ocasião, avaliação, número de usos, perfume e peças.
+- **Acessórios:** todos os disponíveis.
+- **Perfumes:** só os que estão como "Tenho".
+
+As fotos mantêm o enquadramento do BYOS (ponto focal e zoom, ou "contain"), aplicado por `framingStyle` em `src/lib/wardrobe.ts`.
+
+As observações e as datas de uso dos looks **não** foram exportadas. Quatro looks cujo nome cita religião ou outra pessoa ficaram fora do export, assim como as peças que só eles usavam: como o repositório é público, mantê-los no JSON os deixaria visíveis mesmo escondidos na tela. Para esconder um look sem apagá-lo, use `"hidden": true`.
+
+## Estrutura
+
+```text
+src/
+├── data/            # conteúdo (JSON e TS) e tipos
+├── lib/             # rótulos e utilitários (livros, telas, busca)
+├── hooks/           # tema e rota das gavetas
+├── components/
+│   ├── bento/       # grid principal e faixa de receitas
+│   ├── panels/      # conteúdo de cada gaveta (cinema, leitura, música...)
+│   ├── layout/      # cabeçalho, abertura e rodapé
+│   └── ui/          # Dialog, PanelShell, controles e botões
+└── styles/index.css # tokens de cor, tema escuro e animações
+```
