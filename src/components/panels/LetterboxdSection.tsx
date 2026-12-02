@@ -3,9 +3,9 @@ import { useMemo, useState } from 'react'
 import { diary, favoriteFilms, letterboxd } from '../../data/letterboxd'
 import type { DiaryEntry } from '../../data/types'
 import { plural } from '../../lib/text'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
 import { ChipGroup, ResultCount } from '../ui/Controls'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 
 type DiaryFilter = 'todos' | 'resenhas' | 'favoritos' | 'revistos'
 
@@ -56,11 +56,13 @@ export function LetterboxdSection() {
             </h3>
             <p className="text-sm text-ink-muted">“{letterboxd.bio}”</p>
           </div>
-          <a href={letterboxd.url} target="_blank" rel="noreferrer" className={buttonStyles.secondary}>
-            Ver perfil no Letterboxd
-            <ExternalLink aria-hidden className="size-4" />
-            <span className="sr-only">(abre em nova aba)</span>
-          </a>
+          <Button asChild variant="outline">
+            <a href={letterboxd.url} target="_blank" rel="noreferrer">
+              Ver perfil no Letterboxd
+              <ExternalLink aria-hidden className="size-4" />
+              <span className="sr-only">(abre em nova aba)</span>
+            </a>
+          </Button>
         </div>
         <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
           {letterboxd.stats.map((s) => (
@@ -186,8 +188,10 @@ export function LetterboxdSection() {
         </ul>
       </section>
 
-      <Dialog open={selected !== null} onClose={() => setSelected(null)} labelledBy="diary-entry-title" variant="sheet">
-        {selected && <DiaryDetails key={selected.link} entry={selected} onClose={() => setSelected(null)} />}
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent>
+          {selected && <DiaryDetails key={selected.link} entry={selected} onClose={() => setSelected(null)} />}
+        </DialogContent>
       </Dialog>
     </>
   )
@@ -234,9 +238,11 @@ function DiaryDetails({ entry, onClose }: { entry: DiaryEntry; onClose: () => vo
         )}
         <div className="min-w-0">
           <p className="text-sm text-ink-muted">Assistido em {formatDate(entry.watched)}</p>
-          <h3 id="diary-entry-title" className="mt-1 text-xl md:text-2xl">
-            {entry.title} <span className="text-ink-muted tabular-nums">{entry.year}</span>
-          </h3>
+          <DialogTitle asChild>
+            <h3 className="mt-1 text-xl md:text-2xl">
+              {entry.title} <span className="text-ink-muted tabular-nums">{entry.year}</span>
+            </h3>
+          </DialogTitle>
           {entry.rating !== undefined && <Stars rating={entry.rating} className="mt-2 block text-xl" />}
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             {entry.liked && (
@@ -259,9 +265,9 @@ function DiaryDetails({ entry, onClose }: { entry: DiaryEntry; onClose: () => vo
           {entry.spoilers && !showSpoilers ? (
             <div className="mt-2 flex flex-col items-start gap-2">
               <p className="text-sm text-ink-muted">Esta resenha pode conter spoilers.</p>
-              <button type="button" onClick={() => setShowSpoilers(true)} className={buttonStyles.secondary}>
+              <Button variant="outline" type="button" onClick={() => setShowSpoilers(true)}>
                 Mostrar resenha
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="mt-2 flex flex-col gap-2">
@@ -276,14 +282,16 @@ function DiaryDetails({ entry, onClose }: { entry: DiaryEntry; onClose: () => vo
       )}
 
       <div className="flex flex-wrap gap-3">
-        <a href={entry.link} target="_blank" rel="noreferrer" className={buttonStyles.primary}>
-          Ver no Letterboxd
-          <ExternalLink aria-hidden className="size-4" />
-          <span className="sr-only">(abre em nova aba)</span>
-        </a>
-        <button type="button" onClick={onClose} className={buttonStyles.secondary}>
+        <Button asChild>
+          <a href={entry.link} target="_blank" rel="noreferrer">
+            Ver no Letterboxd
+            <ExternalLink aria-hidden className="size-4" />
+            <span className="sr-only">(abre em nova aba)</span>
+          </a>
+        </Button>
+        <Button variant="outline" type="button" onClick={onClose}>
           Fechar
-        </button>
+        </Button>
       </div>
     </div>
   )

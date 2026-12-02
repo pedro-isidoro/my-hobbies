@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import { hobbyById } from '../../data/hobbies'
 import { musicPractice, tracks } from '../../data/music'
 import { recipes } from '../../data/site'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
 import { SectionTitle } from '../ui/Controls'
 import { AudioPlayer } from './AudioPlayer'
 import { PanelIntro } from './PanelIntro'
@@ -52,11 +52,13 @@ export function RecipesPanel() {
   return (
     <div className="flex flex-col gap-6">
       <p className="max-w-[62ch] text-base md:text-lg">{recipes.text}</p>
-      <a href={recipes.url} target="_blank" rel="noreferrer" className={`${buttonStyles.primary} self-start`}>
-        Abrir caderno de receitas
-        <ExternalLink aria-hidden className="size-4" />
-        <span className="sr-only">(abre em nova aba)</span>
-      </a>
+      <Button asChild className="self-start">
+        <a href={recipes.url} target="_blank" rel="noreferrer">
+          Abrir caderno de receitas
+          <ExternalLink aria-hidden className="size-4" />
+          <span className="sr-only">(abre em nova aba)</span>
+        </a>
+      </Button>
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <iframe
           src={recipes.url}

@@ -7,9 +7,9 @@ import { hobbyById } from '../../data/hobbies'
 import type { ScreenItem, ScreenKind } from '../../data/types'
 import { countByKind, kindLabel, kindPlural, screenItems, tmdbUrl } from '../../lib/screen'
 import { matchesQuery, plural } from '../../lib/text'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
 import { EmptyState, ResultCount, SearchField, SelectField } from '../ui/Controls'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 import { PathTabs } from '../ui/PathTabs'
 import { LetterboxdSection } from './LetterboxdSection'
 import { PanelIntro } from './PanelIntro'
@@ -111,8 +111,10 @@ function TmdbArchive() {
 
         <p className="text-xs text-ink-muted">Lista mantida no próprio site. Os links levam à página de cada título no TMDB.</p>
 
-      <Dialog open={selected !== null} onClose={() => setSelected(null)} labelledBy="screen-title" variant="sheet">
-        {selected && <ScreenDetails item={selected} onClose={() => setSelected(null)} />}
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent>
+          {selected && <ScreenDetails item={selected} onClose={() => setSelected(null)} />}
+        </DialogContent>
       </Dialog>
     </section>
   )
@@ -135,9 +137,11 @@ function ScreenDetails({ item, onClose }: { item: ScreenItem; onClose: () => voi
         <p className="text-sm text-ink-muted">
           {kindLabel[item.kind]} · <span className="tabular-nums">{item.year}</span>
         </p>
-        <h3 id="screen-title" className="mt-1 text-2xl md:text-3xl">
-          {item.title}
-        </h3>
+        <DialogTitle asChild>
+          <h3 className="mt-1 text-2xl md:text-3xl">
+            {item.title}
+          </h3>
+        </DialogTitle>
       </div>
 
       {(item.director || item.genres?.length) && (
@@ -165,14 +169,16 @@ function ScreenDetails({ item, onClose }: { item: ScreenItem; onClose: () => voi
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <a href={tmdbUrl(item)} target="_blank" rel="noreferrer" className={buttonStyles.primary}>
-          Ver no TMDB
-          <ExternalLink aria-hidden className="size-4" />
-          <span className="sr-only">(abre em nova aba)</span>
-        </a>
-        <button type="button" onClick={onClose} className={buttonStyles.secondary}>
+        <Button asChild>
+          <a href={tmdbUrl(item)} target="_blank" rel="noreferrer">
+            Ver no TMDB
+            <ExternalLink aria-hidden className="size-4" />
+            <span className="sr-only">(abre em nova aba)</span>
+          </a>
+        </Button>
+        <Button variant="outline" type="button" onClick={onClose}>
           Fechar
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -19,9 +19,9 @@ import {
   perfumes,
   styleLabel,
 } from '../../lib/wardrobe'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
 import { EmptyState, ResultCount, SectionTitle } from '../ui/Controls'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 import { FramedImage } from '../ui/FramedImage'
 import { PathTabs } from '../ui/PathTabs'
 import { PanelIntro } from './PanelIntro'
@@ -157,8 +157,10 @@ export function FashionPanel() {
         </ul>
       </section>
 
-      <Dialog open={selected !== null} onClose={() => setSelected(null)} labelledBy="look-title" variant="sheet">
-        {selected && <LookDetails look={selected} onClose={() => setSelected(null)} />}
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent>
+          {selected && <LookDetails look={selected} onClose={() => setSelected(null)} />}
+        </DialogContent>
       </Dialog>
     </div>
   )
@@ -204,9 +206,11 @@ function LookDetails({ look, onClose }: { look: Look; onClose: () => void }) {
     <div className="flex flex-col gap-6 p-6 md:p-8">
       <div>
         <p className="text-sm text-ink-muted">{lookMeta(look)}</p>
-        <h3 id="look-title" className="mt-1 text-2xl md:text-3xl">
-          {look.name}
-        </h3>
+        <DialogTitle asChild>
+          <h3 className="mt-1 text-2xl md:text-3xl">
+            {look.name}
+          </h3>
+        </DialogTitle>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
           {look.rating === 'Like' && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 font-medium text-accent-ink">
@@ -243,9 +247,9 @@ function LookDetails({ look, onClose }: { look: Look; onClose: () => void }) {
         ))}
       </ul>
 
-      <button type="button" onClick={onClose} className={`${buttonStyles.secondary} self-start`}>
+      <Button variant="outline" className="self-start" type="button" onClick={onClose}>
         Fechar
-      </button>
+      </Button>
     </div>
   )
 }

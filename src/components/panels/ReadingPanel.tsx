@@ -21,9 +21,9 @@ import {
   type ShelfState,
 } from '../../lib/books'
 import { matchesQuery, plural } from '../../lib/text'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
 import { EmptyState, ResultCount, SearchField, SelectField } from '../ui/Controls'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog'
 import { PathTabs } from '../ui/PathTabs'
 import { PanelIntro } from './PanelIntro'
 
@@ -151,8 +151,10 @@ export function ReadingPanel() {
         <p className="text-xs text-ink-muted">Dados exportados do BYOL em {exportedAt}. Mangás e webtoons ficam fora desta estante.</p>
       </section>
 
-      <Dialog open={selected !== null} onClose={() => setSelected(null)} labelledBy="book-title" variant="sheet">
-        {selected && <BookDetails book={selected} onClose={() => setSelected(null)} />}
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent>
+          {selected && <BookDetails book={selected} onClose={() => setSelected(null)} />}
+        </DialogContent>
       </Dialog>
     </div>
   )
@@ -204,9 +206,11 @@ function BookDetails({ book, onClose }: { book: Book; onClose: () => void }) {
         <Cover book={book} className="aspect-[2/3] w-24 shrink-0 rounded-lg border border-line md:w-32" />
         <div className="min-w-0">
           {series && <p className="text-sm text-ink-muted">{series}</p>}
-          <h3 id="book-title" className="mt-1 text-xl md:text-2xl">
-            {book.title}
-          </h3>
+          <DialogTitle asChild>
+            <h3 className="mt-1 text-xl md:text-2xl">
+              {book.title}
+            </h3>
+          </DialogTitle>
           {book.author && <p className="mt-1">{book.author}</p>}
           {book.rating !== undefined && (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent-ink">
@@ -255,9 +259,9 @@ function BookDetails({ book, onClose }: { book: Book; onClose: () => void }) {
         </ul>
       </div>
 
-      <button type="button" onClick={onClose} className={`${buttonStyles.secondary} self-start`}>
+      <Button variant="outline" className="self-start" type="button" onClick={onClose}>
         Fechar
-      </button>
+      </Button>
     </div>
   )
 }

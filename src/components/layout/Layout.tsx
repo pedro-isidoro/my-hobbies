@@ -4,7 +4,7 @@ import { site } from '../../data/site'
 import { useTheme } from '../../hooks/useTheme'
 import { books, shelfState } from '../../lib/books'
 import { letterboxd } from '../../data/letterboxd'
-import { buttonStyles } from '../ui/buttonStyles'
+import { Button } from '../ui/button'
 import { IconButton } from '../ui/IconButton'
 
 const year = new Date().getFullYear()
@@ -20,12 +20,14 @@ export function Header() {
         <span className="font-display font-semibold whitespace-nowrap">{site.name}</span>
       </a>
       <div className="flex items-center gap-2">
-        <a href={site.links.portfolio} target="_blank" rel="noreferrer" className={buttonStyles.ghost}>
-          <span className="sm:hidden">Portfólio</span>
-          <span className="hidden sm:inline">Ver portfólio</span>
-          <ArrowUpRight aria-hidden className="size-4" />
-          <span className="sr-only">(abre em nova aba)</span>
-        </a>
+        <Button asChild variant="ghost">
+          <a href={site.links.portfolio} target="_blank" rel="noreferrer">
+            <span className="sm:hidden">Portfólio</span>
+            <span className="hidden sm:inline">Ver portfólio</span>
+            <ArrowUpRight aria-hidden className="size-4" />
+            <span className="sr-only">(abre em nova aba)</span>
+          </a>
+        </Button>
         <IconButton label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggle}>
           {isDark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
         </IconButton>

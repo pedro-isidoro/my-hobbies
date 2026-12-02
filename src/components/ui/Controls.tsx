@@ -1,6 +1,10 @@
 import { Search, X } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
-import { chipStyles } from './buttonStyles'
+import { Empty, EmptyDescription, EmptyTitle } from './empty'
+import { Input } from './input'
+import { Label } from './label'
+import { NativeSelect, NativeSelectOption } from './native-select'
+import { ToggleGroup, ToggleGroupItem } from './toggle-group'
 
 /* ---------- Busca com rótulo visível ---------- */
 
@@ -15,19 +19,17 @@ export function SearchField({ label, value, onChange, hint }: SearchFieldProps) 
   const id = useId()
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
+      <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted" />
-        <input
+        <Input
           id={id}
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={hint}
           autoComplete="off"
-          className="h-11 w-full rounded-full border border-line-strong bg-surface pr-11 pl-10 text-base text-ink placeholder:text-ink-muted/80 focus-visible:border-accent [&::-webkit-search-cancel-button]:hidden"
+          className="pr-11 pl-10 [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button
@@ -57,21 +59,14 @@ export function SelectField<T extends string>({ label, value, onChange, options 
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="h-11 rounded-full border border-line-strong bg-surface px-4 text-sm text-ink"
-      >
+      <Label htmlFor={id}>{label}</Label>
+      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value as T)}>
         {options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <NativeSelectOption key={o.value} value={o.value}>
             {o.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   )
 }
@@ -89,25 +84,26 @@ interface ChipGroupProps<T extends string> {
 export function ChipGroup<T extends string>({ label, value, onChange, options, hideLabel }: ChipGroupProps<T>) {
   const id = useId()
   return (
-    <div role="group" aria-labelledby={id} className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <span id={id} className={hideLabel ? 'sr-only' : 'text-sm font-medium'}>
         {label}
       </span>
       {/* Rolagem horizontal própria no celular, sem estourar a página. */}
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+      <ToggleGroup
+        type="single"
+        aria-labelledby={id}
+        value={value}
+        // Clicar no chip já ativo não o desliga: sempre há um filtro escolhido.
+        onValueChange={(next) => next && onChange(next as T)}
+        className="-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+      >
         {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={o.value === value}
-            onClick={() => onChange(o.value)}
-            className={chipStyles}
-          >
+          <ToggleGroupItem key={o.value} value={o.value}>
             {o.label}
             {o.count !== undefined && <span className="text-xs tabular-nums">{o.count}</span>}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   )
 }
@@ -116,10 +112,10 @@ export function ChipGroup<T extends string>({ label, value, onChange, options, h
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
-      <p className="font-display text-lg font-semibold">{title}</p>
-      {children && <div className="mx-auto mt-2 max-w-[48ch] text-sm text-ink-muted">{children}</div>}
-    </div>
+    <Empty>
+      <EmptyTitle>{title}</EmptyTitle>
+      {children && <EmptyDescription>{children}</EmptyDescription>}
+    </Empty>
   )
 }
 

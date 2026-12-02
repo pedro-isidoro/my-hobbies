@@ -8,8 +8,8 @@ import { CinemaPanel } from '../components/panels/CinemaPanel'
 import { FashionPanel } from '../components/panels/FashionPanel'
 import { ReadingPanel } from '../components/panels/ReadingPanel'
 import { GymPanel, MusicPanel, RecipesPanel } from '../components/panels/SimplePanels'
-import { Dialog } from '../components/ui/Dialog'
 import { PanelShell } from '../components/ui/PanelShell'
+import { Sheet, SheetContent } from '../components/ui/sheet'
 import { hobbyById } from '../data/hobbies'
 import { recipes } from '../data/site'
 import type { PanelId } from '../data/types'
@@ -47,13 +47,15 @@ export function HomePage() {
         </div>
       </main>
 
-      <Dialog open={panel !== null} onClose={close} labelledBy="panel-title" variant="drawer">
-        {active && shownId && (
-          <PanelShell key={shownId} titleId="panel-title" kicker={active.kicker} title={active.title} onClose={close}>
-            <active.Body />
-          </PanelShell>
-        )}
-      </Dialog>
+      <Sheet open={panel !== null} onOpenChange={(open) => !open && close()}>
+        <SheetContent>
+          {active && shownId && (
+            <PanelShell key={shownId} kicker={active.kicker} title={active.title} onClose={close}>
+              <active.Body />
+            </PanelShell>
+          )}
+        </SheetContent>
+      </Sheet>
     </>
   )
 }
