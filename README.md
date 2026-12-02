@@ -6,18 +6,20 @@ Página pessoal com os meus hobbies: academia, filmes e séries, leitura, músic
 
 ## Como funciona
 
-- **Grid Bento assimétrico** com filtro rápido por hobby. Cada bloco abre uma gaveta de detalhes.
+- **Grid Bento assimétrico.** Cada bloco abre a gaveta do hobby, que tem o próprio endereço.
 - **Gavetas e modais** usam o `<dialog>` nativo:
   - o foco fica preso dentro e volta para quem abriu;
   - Esc fecha só a camada de cima;
   - o fundo fica inerte.
-- **Link direto:** a gaveta aberta fica no endereço (`#academia`, `#cinema`, `#leitura`, `#musica`, `#moda`, `#receitas`), então dá para compartilhar o link, e o botão "voltar" fecha a gaveta.
+- **Rotas:** cada gaveta tem um caminho (`/academia`, `/cinema`, `/leitura`, `/musica`, `/moda`, `/receitas`), então dá para compartilhar o link, e o botão "voltar" fecha a gaveta.
+- **Filtro principal no endereço:** em Cinema, Leitura e Moda, o filtro principal fica em abas com caminho próprio (`/cinema/series`, `/leitura/lidos`, `/moda/dia-a-dia`). Busca, gênero, ordem e o filtro do diário ficam só na tela.
+- **Links antigos:** `/#cinema` e os outros hashes viram o caminho novo ao abrir a página. Endereços que não existem mostram uma página 404, e o `vercel.json` entrega o `index.html` para qualquer caminho.
 - **Temas:** claro e escuro, com a escolha salva no navegador.
 - **Movimento reduzido:** respeita `prefers-reduced-motion`.
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS 4, lucide-react, Bricolage Grotesque e Inter (via Fontsource). Lint com oxlint.
+React 19, TypeScript, Vite, React Router, Tailwind CSS 4, lucide-react, Bricolage Grotesque e Inter (via Fontsource). Lint com oxlint.
 
 ## Comandos
 
@@ -110,11 +112,13 @@ As observações e as datas de uso dos looks **não** foram exportadas. Quatro l
 src/
 ├── data/            # conteúdo (JSON e TS) e tipos
 ├── lib/             # rótulos e utilitários (livros, telas, busca)
-├── hooks/           # tema e rota das gavetas
+├── app/             # rotas, roteador, moldura (AppShell), 404 e conversão de links antigos
+├── pages/           # página inicial com a gaveta aberta por cima
+├── hooks/           # tema
 ├── components/
 │   ├── bento/       # grid principal e faixa de receitas
 │   ├── panels/      # conteúdo de cada gaveta (cinema, leitura, música...)
 │   ├── layout/      # cabeçalho, abertura e rodapé
-│   └── ui/          # Dialog, PanelShell, controles e botões
+│   └── ui/          # Dialog, PanelShell, abas de filtro, controles e botões
 └── styles/index.css # tokens de cor, tema escuro e animações
 ```

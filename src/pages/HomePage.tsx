@@ -1,16 +1,18 @@
 import { useState, type ComponentType } from 'react'
-import { BentoGrid, RecipesStrip } from './components/bento/BentoGrid'
-import { Footer, Header, Hero } from './components/layout/Layout'
-import { CinemaPanel } from './components/panels/CinemaPanel'
-import { ReadingPanel } from './components/panels/ReadingPanel'
-import { FashionPanel } from './components/panels/FashionPanel'
-import { GymPanel, MusicPanel, RecipesPanel } from './components/panels/SimplePanels'
-import { Dialog } from './components/ui/Dialog'
-import { PanelShell } from './components/ui/PanelShell'
-import { hobbyById } from './data/hobbies'
-import { recipes } from './data/site'
-import type { PanelId } from './data/types'
-import { usePanelRoute } from './hooks/usePanelRoute'
+import { useNavigate } from 'react-router'
+import { routes } from '../app/routes'
+import { usePanelPath } from '../app/usePanelPath'
+import { BentoGrid, RecipesStrip } from '../components/bento/BentoGrid'
+import { Hero } from '../components/layout/Layout'
+import { CinemaPanel } from '../components/panels/CinemaPanel'
+import { FashionPanel } from '../components/panels/FashionPanel'
+import { ReadingPanel } from '../components/panels/ReadingPanel'
+import { GymPanel, MusicPanel, RecipesPanel } from '../components/panels/SimplePanels'
+import { Dialog } from '../components/ui/Dialog'
+import { PanelShell } from '../components/ui/PanelShell'
+import { hobbyById } from '../data/hobbies'
+import { recipes } from '../data/site'
+import type { PanelId } from '../data/types'
 
 const panels: Record<PanelId, { kicker: string; title: string; Body: ComponentType }> = {
   academia: { kicker: `${hobbyById.academia.number} · Hobby`, title: hobbyById.academia.title, Body: GymPanel },
@@ -21,8 +23,14 @@ const panels: Record<PanelId, { kicker: string; title: string; Body: ComponentTy
   receitas: { kicker: 'Extra', title: recipes.title, Body: RecipesPanel },
 }
 
-export default function App() {
-  const { panel, open, close } = usePanelRoute()
+/** Início: grid Bento. A gaveta do hobby abre por cima quando o caminho é /cinema, /leitura… */
+export function HomePage() {
+  const { panel } = usePanelPath()
+  const navigate = useNavigate()
+
+  const open = (id: PanelId) => navigate(routes.panel(id))
+  const close = () => navigate(routes.home)
+
   // Mantém o último painel montado enquanto a gaveta anima a saída.
   const [lastPanel, setLastPanel] = useState(panel)
   if (panel !== null && panel !== lastPanel) setLastPanel(panel)
@@ -31,13 +39,6 @@ export default function App() {
 
   return (
     <>
-      <a
-        href="#conteudo"
-        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
-        Pular para o conteúdo
-      </a>
-      <Header />
       <main id="conteudo" className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 pb-16 md:gap-16 md:px-8">
         <Hero />
         <div className="flex flex-col gap-3">
@@ -45,7 +46,6 @@ export default function App() {
           <RecipesStrip onOpen={() => open('receitas')} />
         </div>
       </main>
-      <Footer />
 
       <Dialog open={panel !== null} onClose={close} labelledBy="panel-title" variant="drawer">
         {active && shownId && (

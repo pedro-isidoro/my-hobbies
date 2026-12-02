@@ -1,11 +1,10 @@
 import { ArrowUpRight, BookOpen } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { hobbies, hobbyById } from '../../data/hobbies'
-import type { Hobby, HobbyId, PanelId } from '../../data/types'
+import type { Hobby, PanelId } from '../../data/types'
 import { books, lastFinished, shelfState } from '../../lib/books'
 import { diary, letterboxd } from '../../data/letterboxd'
 import { lookPieces, looks } from '../../lib/wardrobe'
-import { ChipGroup } from '../ui/Controls'
 import { FramedImage } from '../ui/FramedImage'
 import { Stars } from '../panels/LetterboxdSection'
 
@@ -86,50 +85,30 @@ function PhotoTile({ hobby, children }: { hobby: Hobby; children?: ReactNode }) 
   )
 }
 
-const filterOptions: { value: 'todos' | HobbyId; label: string }[] = [
-  { value: 'todos', label: 'Tudo' },
-  { value: 'academia', label: 'Academia' },
-  { value: 'cinema', label: 'Cinema' },
-  { value: 'leitura', label: 'Leitura' },
-  { value: 'musica', label: 'Música' },
-  { value: 'moda', label: 'Moda' },
-]
-
 export function BentoGrid({ onOpen }: { onOpen: (id: PanelId) => void }) {
-  const [filter, setFilter] = useState<'todos' | HobbyId>('todos')
-  const show = (id: HobbyId) => filter === 'todos' || filter === id
 
   return (
     <section aria-labelledby="hobbies-title" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <h2 id="hobbies-title" className="text-2xl md:text-3xl">
-          {hobbies.length} hobbies
-        </h2>
-        <ChipGroup label="Filtrar hobbies" hideLabel value={filter} onChange={setFilter} options={filterOptions} />
-      </div>
+      <h2 id="hobbies-title" className="text-2xl md:text-3xl">
+        {hobbies.length} hobbies
+      </h2>
 
-      {/* key no filtro reinicia a animação de entrada dos blocos. */}
       <ul
-        key={filter}
         className="grid grid-flow-row-dense grid-cols-1 gap-3 md:auto-rows-[11rem] md:grid-cols-2 lg:auto-rows-[11.5rem] lg:grid-cols-4"
       >
-        {show('academia') && (
-          <Tile size="tall" label="Abrir 01, Academia" onOpen={() => onOpen('academia')} className="bg-black">
-            <PhotoTile hobby={hobbyById.academia} />
-          </Tile>
-        )}
+        <Tile size="tall" label="Abrir 01, Academia" onOpen={() => onOpen('academia')} className="bg-black">
+          <PhotoTile hobby={hobbyById.academia} />
+        </Tile>
 
-        {show('cinema') && (
-          <Tile size="big" label="Abrir 02, Protótipo de cinéfilo" onOpen={() => onOpen('cinema')} className="bg-black">
-            <PhotoTile hobby={hobbyById.cinema}>
-              <span className="mt-2 text-sm text-white/85 tabular-nums">
-                {filmsTotal.value.toLocaleString('pt-BR')} filmes assistidos · {filmsThisYear.value} neste ano
-              </span>
-            </PhotoTile>
-          </Tile>
-        )}
+        <Tile size="big" label="Abrir 02, Protótipo de cinéfilo" onOpen={() => onOpen('cinema')} className="bg-black">
+          <PhotoTile hobby={hobbyById.cinema}>
+            <span className="mt-2 text-sm text-white/85 tabular-nums">
+              {filmsTotal.value.toLocaleString('pt-BR')} filmes assistidos · {filmsThisYear.value} neste ano
+            </span>
+          </PhotoTile>
+        </Tile>
 
-        {show('cinema') && lastWatched && (
+        {lastWatched && (
           <Tile size="small" label={`Abrir cinema: último no diário, ${lastWatched.title}`} onOpen={() => onOpen('cinema')} className="bg-accent-soft">
             <span className="flex h-full items-center gap-4 p-5">
               {lastWatched.poster && (
@@ -144,7 +123,7 @@ export function BentoGrid({ onOpen }: { onOpen: (id: PanelId) => void }) {
           </Tile>
         )}
 
-        {show('leitura') && readingNow && (
+        {readingNow && (
           <Tile size="small" label={`Abrir leitura: lendo agora ${readingNow.title}`} onOpen={() => onOpen('leitura')} className="bg-surface">
             <span className="flex h-full items-center gap-4 p-5">
               {readingNow.cover ? (
@@ -161,23 +140,17 @@ export function BentoGrid({ onOpen }: { onOpen: (id: PanelId) => void }) {
           </Tile>
         )}
 
-        {show('musica') && (
-          <Tile size="tall" label="Abrir 04, Músico e sonoplasta" onOpen={() => onOpen('musica')} className="bg-black">
-            <PhotoTile hobby={hobbyById.musica} />
-          </Tile>
-        )}
+        <Tile size="tall" label="Abrir 04, Músico e sonoplasta" onOpen={() => onOpen('musica')} className="bg-black">
+          <PhotoTile hobby={hobbyById.musica} />
+        </Tile>
 
-        {show('leitura') && (
-          <Tile size="big" label="Abrir 03, Leitor em construção" onOpen={() => onOpen('leitura')} className="bg-surface">
-            <ReadingTile />
-          </Tile>
-        )}
+        <Tile size="big" label="Abrir 03, Leitor em construção" onOpen={() => onOpen('leitura')} className="bg-surface">
+          <ReadingTile />
+        </Tile>
 
-        {show('moda') && (
-          <Tile size="tall" label="Abrir 05, Moda, looks e acessórios" onOpen={() => onOpen('moda')} className="bg-surface-2">
-            <FashionTile />
-          </Tile>
-        )}
+        <Tile size="tall" label="Abrir 05, Moda, looks e acessórios" onOpen={() => onOpen('moda')} className="bg-surface-2">
+          <FashionTile />
+        </Tile>
       </ul>
     </section>
   )

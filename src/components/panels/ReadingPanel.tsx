@@ -1,5 +1,8 @@
 import { BookOpen, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Navigate } from 'react-router'
+import { routes } from '../../app/routes'
+import { usePanelPath } from '../../app/usePanelPath'
 import { hobbyById } from '../../data/hobbies'
 import { site } from '../../data/site'
 import type { Book, BookGenre } from '../../data/types'
@@ -19,8 +22,9 @@ import {
 } from '../../lib/books'
 import { matchesQuery, plural } from '../../lib/text'
 import { buttonStyles } from '../ui/buttonStyles'
-import { ChipGroup, EmptyState, ResultCount, SearchField, SelectField } from '../ui/Controls'
+import { EmptyState, ResultCount, SearchField, SelectField } from '../ui/Controls'
 import { Dialog } from '../ui/Dialog'
+import { PathTabs } from '../ui/PathTabs'
 import { PanelIntro } from './PanelIntro'
 
 type ShelfFilter = 'todos' | ShelfState
@@ -47,11 +51,23 @@ const sorters: Record<Sort, (a: Book, b: Book) => number> = {
   nota: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.title.localeCompare(b.title, 'pt-BR'),
 }
 
+/** Situação no caminho: /leitura/lidos, /leitura/lendo… */
+const shelfSlug: Record<ShelfState, string> = {
+  lido: 'lidos',
+  lendo: 'lendo',
+  fila: 'fila',
+  pausado: 'pausados',
+  abandonado: 'abandonados',
+}
+const shelfBySlug = new Map(Object.entries(shelfSlug).map(([state, slug]) => [slug, state as ShelfState]))
+
 const exportedAt = new Date(`${site.booksExportedAt}T12:00:00`).toLocaleDateString('pt-BR')
 
 export function ReadingPanel() {
+  const { filter } = usePanelPath()
+  const pathShelf = filter ? shelfBySlug.get(filter) : undefined
+  const shelf: ShelfFilter = pathShelf ?? 'todos'
   const [query, setQuery] = useState('')
-  const [shelf, setShelf] = useState<ShelfFilter>('todos')
   const [genre, setGenre] = useState<'todos' | BookGenre>('todos')
   const [sort, setSort] = useState<Sort>('recentes')
   const [selected, setSelected] = useState<Book | null>(null)
@@ -68,6 +84,9 @@ export function ReadingPanel() {
         .sort(sorters[sort]),
     [query, shelf, genre, sort],
   )
+
+  // Filtro desconhecido no endereço (/leitura/xyz): volta para a gaveta sem filtro.
+  if (filter && !pathShelf) return <Navigate to={routes.panel('leitura')} replace />
 
   return (
     <div className="@container flex flex-col gap-8">
@@ -86,6 +105,15 @@ export function ReadingPanel() {
       />
 
       <section aria-label="Estante" className="flex flex-col gap-5">
+        <PathTabs<ShelfFilter>
+          label="Situação"
+          value={shelf}
+          to={(s) => routes.panel('leitura', s === 'todos' ? undefined : shelfSlug[s])}
+          options={[
+            { value: 'todos', label: 'Todos', count: books.length },
+            ...shelfOrder.filter((s) => shelfCounts[s] > 0).map((s) => ({ value: s, label: shelfStateLabel[s], count: shelfCounts[s] })),
+          ]}
+        />
         <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:items-end">
           <SearchField label="Buscar livro" value={query} onChange={setQuery} hint="Título, autor ou série" />
           <SelectField<'todos' | BookGenre>
@@ -105,17 +133,6 @@ export function ReadingPanel() {
             ]}
           />
         </div>
-
-        <ChipGroup<ShelfFilter>
-          label="Situação"
-          hideLabel
-          value={shelf}
-          onChange={setShelf}
-          options={[
-            { value: 'todos', label: 'Todos', count: books.length },
-            ...shelfOrder.filter((s) => shelfCounts[s] > 0).map((s) => ({ value: s, label: shelfStateLabel[s], count: shelfCounts[s] })),
-          ]}
-        />
 
         <ResultCount>{plural(visible.length, 'livro', 'livros')}</ResultCount>
 

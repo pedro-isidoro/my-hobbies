@@ -1,12 +1,16 @@
 import { ExternalLink } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Navigate } from 'react-router'
+import { routes } from '../../app/routes'
+import { usePanelPath } from '../../app/usePanelPath'
 import { hobbyById } from '../../data/hobbies'
 import type { ScreenItem, ScreenKind } from '../../data/types'
 import { countByKind, kindLabel, kindPlural, screenItems, tmdbUrl } from '../../lib/screen'
 import { matchesQuery, plural } from '../../lib/text'
 import { buttonStyles } from '../ui/buttonStyles'
-import { ChipGroup, EmptyState, ResultCount, SearchField, SelectField } from '../ui/Controls'
+import { EmptyState, ResultCount, SearchField, SelectField } from '../ui/Controls'
 import { Dialog } from '../ui/Dialog'
+import { PathTabs } from '../ui/PathTabs'
 import { LetterboxdSection } from './LetterboxdSection'
 import { PanelIntro } from './PanelIntro'
 
@@ -24,10 +28,16 @@ const sorters: Record<Sort, (a: ScreenItem, b: ScreenItem) => number> = {
 
 const counts = countByKind(screenItems)
 
+/** Tipo no caminho: /cinema/filmes, /cinema/animacoes, /cinema/series. */
+const kindSlug: Record<ScreenKind, string> = { filme: 'filmes', animacao: 'animacoes', serie: 'series' }
+const kindBySlug = new Map(Object.entries(kindSlug).map(([kind, slug]) => [slug, kind as ScreenKind]))
+
 /** Arquivo: as listas antigas do TMDB, com busca, filtro e ordenação. */
 function TmdbArchive() {
+  const { filter } = usePanelPath()
+  const pathKind = filter ? kindBySlug.get(filter) : undefined
+  const kind: KindFilter = pathKind ?? 'todos'
   const [query, setQuery] = useState('')
-  const [kind, setKind] = useState<KindFilter>('todos')
   const [sort, setSort] = useState<Sort>('lista')
   const [selected, setSelected] = useState<ScreenItem | null>(null)
 
@@ -39,12 +49,24 @@ function TmdbArchive() {
     [query, kind, sort],
   )
 
+  // Filtro desconhecido no endereço (/cinema/xyz): volta para a gaveta sem filtro.
+  if (filter && !pathKind) return <Navigate to={routes.panel('cinema')} replace />
+
   return (
     <section aria-labelledby="tmdb-archive-title" className="flex flex-col gap-5">
         <div>
           <h3 id="tmdb-archive-title" className="text-lg md:text-xl">Arquivo: minhas listas no TMDB</h3>
           <p className="mt-1 text-sm text-ink-muted">Os filmes, animações e séries que eu listava antes de usar o Letterboxd.</p>
         </div>
+        <PathTabs<KindFilter>
+          label="Tipo"
+          value={kind}
+          to={(k) => routes.panel('cinema', k === 'todos' ? undefined : kindSlug[k])}
+          options={[
+            { value: 'todos', label: 'Tudo', count: screenItems.length },
+            ...(['filme', 'animacao', 'serie'] as const).map((k) => ({ value: k, label: kindPlural[k], count: counts[k] })),
+          ]}
+        />
         <div className="flex flex-col gap-4 @2xl:flex-row @2xl:items-end">
           <SearchField label="Buscar título" value={query} onChange={setQuery} hint="Ex.: Matrix, 1999" />
           <SelectField<Sort>
@@ -59,17 +81,6 @@ function TmdbArchive() {
             ]}
           />
         </div>
-
-        <ChipGroup<KindFilter>
-          label="Tipo"
-          hideLabel
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: 'todos', label: 'Tudo', count: screenItems.length },
-            ...(['filme', 'animacao', 'serie'] as const).map((k) => ({ value: k, label: kindPlural[k], count: counts[k] })),
-          ]}
-        />
 
         <ResultCount>{plural(visible.length, 'título', 'títulos')}</ResultCount>
 

@@ -1,5 +1,8 @@
 import { Droplets, Heart, ThumbsDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Navigate } from 'react-router'
+import { routes } from '../../app/routes'
+import { usePanelPath } from '../../app/usePanelPath'
 import { byosFeatures, styleStudies } from '../../data/fashion'
 import { hobbyById } from '../../data/hobbies'
 import type { Look, Occasion } from '../../data/types'
@@ -17,9 +20,10 @@ import {
   styleLabel,
 } from '../../lib/wardrobe'
 import { buttonStyles } from '../ui/buttonStyles'
-import { ChipGroup, EmptyState, ResultCount, SectionTitle } from '../ui/Controls'
+import { EmptyState, ResultCount, SectionTitle } from '../ui/Controls'
 import { Dialog } from '../ui/Dialog'
 import { FramedImage } from '../ui/FramedImage'
+import { PathTabs } from '../ui/PathTabs'
 import { PanelIntro } from './PanelIntro'
 
 type OccasionFilter = 'todos' | Occasion
@@ -28,19 +32,37 @@ type OccasionFilter = 'todos' | Occasion
 const occasionsInUse = [...new Set(looks.map((l) => l.occasion).filter((o): o is Occasion => o !== undefined))]
 const countFor = (o: Occasion) => looks.filter((l) => l.occasion === o).length
 
+/** Ocasião no caminho: /moda/trabalho, /moda/festa… */
+const occasionSlug: Record<Occasion, string> = {
+  Everyday: 'dia-a-dia',
+  Work: 'trabalho',
+  Formal: 'formal',
+  Party: 'festa',
+  Beach: 'praia',
+  Workout: 'atividade-fisica',
+}
+const occasionBySlug = new Map(
+  occasionsInUse.map((o) => [occasionSlug[o], o]),
+)
+
 /** Looks do dia a dia primeiro; treino por último (são muitos e parecidos). */
 const orderedLooks = [...looks].sort(
   (a, b) => Number(a.occasion === 'Workout') - Number(b.occasion === 'Workout') || b.wears - a.wears,
 )
 
 export function FashionPanel() {
-  const [occasion, setOccasion] = useState<OccasionFilter>('todos')
+  const { filter } = usePanelPath()
+  const pathOccasion = filter ? occasionBySlug.get(filter) : undefined
+  const occasion: OccasionFilter = pathOccasion ?? 'todos'
   const [selected, setSelected] = useState<Look | null>(null)
 
   const visible = useMemo(
     () => orderedLooks.filter((l) => occasion === 'todos' || l.occasion === occasion),
     [occasion],
   )
+
+  // Filtro desconhecido no endereço (/moda/xyz): volta para a gaveta sem filtro.
+  if (filter && !pathOccasion) return <Navigate to={routes.panel('moda')} replace />
 
   return (
     <div className="@container flex flex-col gap-10">
@@ -61,11 +83,10 @@ export function FashionPanel() {
           <SectionTitle>Looks montados no BYOS</SectionTitle>
           <p className="mt-1 text-sm text-ink-muted">Combinações que montei e usei, com as peças do meu armário.</p>
         </div>
-        <ChipGroup<OccasionFilter>
+        <PathTabs<OccasionFilter>
           label="Ocasião"
-          hideLabel
           value={occasion}
-          onChange={setOccasion}
+          to={(o) => routes.panel('moda', o === 'todos' ? undefined : occasionSlug[o])}
           options={[
             { value: 'todos', label: 'Todos', count: looks.length },
             ...occasionsInUse.map((o) => ({ value: o, label: occasionLabel[o], count: countFor(o) })),
